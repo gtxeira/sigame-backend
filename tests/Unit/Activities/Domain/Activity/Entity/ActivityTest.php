@@ -105,18 +105,78 @@ it('enrolls, checks in and validates an attendance once', function () {
 
     $activity->finish(ActivityUserId::generate(), $nowInstant);
 
-    // A validação só abre depois do fechamento do check-in.
-    $validationTime = Instant::fromDateTime(
-        $activity->window()->endsAt()->value()->modify('+40 minutes'),
-    );
-
-    $validated = $activity->validateAttendance($attendance->id(), ActivityUserId::generate(), $validationTime);
+    $validated = $activity->validateAttendance($attendance->id(), ActivityUserId::generate(), $nowInstant);
     expect($validated->isSuccess())->toBeTrue()
         ->and($attendance->status())->toBe(AttendanceStatus::VALIDATED);
 
-    $again = $activity->validateAttendance($attendance->id(), ActivityUserId::generate(), $validationTime);
+    $again = $activity->validateAttendance($attendance->id(), ActivityUserId::generate(), $nowInstant);
     expect($again->isSuccess())->toBeTrue()
         ->and($activity->validatedCount())->toBe(1);
+});
+
+it('opens validation immediately after finishing, before the scheduled end plus thirty minutes', function () {
+    $activity = activityTestBuild(60, '+1 hour');
+    $user = ActivityUserId::generate();
+    $actor = ActivityUserId::generate();
+    $activity->enroll($user, Instant::now());
+
+    $activity->start($actor, $activity->window()->startsAt());
+    $checkInAt = Instant::fromDateTime($activity->window()->startsAt()->value()->modify('+5 minutes'));
+    $activity->checkIn($user, $checkInAt);
+    $activity->finish($actor, $checkInAt);
+
+    $endsAtPlusThirty = Instant::fromDateTime($activity->window()->endsAt()->value()->modify('+30 minutes'));
+    $validationTime = Instant::fromDateTime($checkInAt->value()->modify('+1 minute'));
+
+    expect($validationTime->isBefore($endsAtPlusThirty))->toBeTrue();
+
+    /** @var Attendance $attendance */
+    $attendance = $activity->attendanceFor($user);
+
+    $validated = $activity->validateAttendance($attendance->id(), $actor, $validationTime);
+
+    expect($validated->isSuccess())->toBeTrue()
+        ->and($attendance->status())->toBe(AttendanceStatus::VALIDATED);
+});
+
+it('rejects validation before the activity is finished', function () {
+    $activity = activityTestBuild(60, '+1 hour');
+    $user = ActivityUserId::generate();
+    $activity->enroll($user, Instant::now());
+
+    $activity->start(ActivityUserId::generate(), $activity->window()->startsAt());
+    $checkInAt = Instant::fromDateTime($activity->window()->startsAt()->value()->modify('+5 minutes'));
+    $activity->checkIn($user, $checkInAt);
+
+    /** @var Attendance $attendance */
+    $attendance = $activity->attendanceFor($user);
+
+    $result = $activity->validateAttendance($attendance->id(), ActivityUserId::generate(), $checkInAt);
+
+    expect($result->isFailure())->toBeTrue()
+        ->and($result->errors()[0]->code)->toBe('ACTIVITY_NOT_FINISHED');
+});
+
+it('closes validation forty-eight hours after finishing', function () {
+    $activity = activityTestBuild(60, '+1 hour');
+    $user = ActivityUserId::generate();
+    $actor = ActivityUserId::generate();
+    $activity->enroll($user, Instant::now());
+
+    $activity->start($actor, $activity->window()->startsAt());
+    $checkInAt = Instant::fromDateTime($activity->window()->startsAt()->value()->modify('+5 minutes'));
+    $activity->checkIn($user, $checkInAt);
+    $activity->finish($actor, $checkInAt);
+
+    /** @var Attendance $attendance */
+    $attendance = $activity->attendanceFor($user);
+
+    $expiredAt = Instant::fromDateTime($checkInAt->value()->modify('+48 hours +1 minute'));
+
+    $result = $activity->validateAttendance($attendance->id(), $actor, $expiredAt);
+
+    expect($result->isFailure())->toBeTrue()
+        ->and($result->errors()[0]->code)->toBe('ACTIVITY_VALIDATION_WINDOW_CLOSED');
 });
 
 it('requires at least two check-ins for xp eligibility', function () {

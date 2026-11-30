@@ -221,7 +221,7 @@ final class ActivityErrors
     {
         return self::error(
             code: ActivityErrorCode::ActivityValidationWindowClosed,
-            message: 'A validação de presença só é permitida após o fechamento do check-in e em até 48 horas após a finalização.',
+            message: 'A validação de presença só é permitida após a finalização da atividade e em até 48 horas.',
         );
     }
 

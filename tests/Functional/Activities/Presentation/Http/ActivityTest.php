@@ -296,3 +296,95 @@ it('validates attendance after finish and lists my activities', function () {
         ->and(authTestBody($mine)['data'])->toHaveCount(1)
         ->and(authTestBody($mine)['data'][0]['id'])->toBe($activity->id()->value());
 });
+
+it('validates attendance right after finishing', function () {
+    $context = activityTestGroupWithMembers($this, 'activities-immediate-validation');
+    $memberEmails = array_keys($context['members']);
+    $adminId = ActivityUserId::fromString($context['userIds']['activities-immediate-validation-admin@example.com']);
+
+    $startsAt = Instant::fromDateTime(new DateTimeImmutable('-10 minutes'));
+    $window = ActivityWindow::fromStart($startsAt, 60)->value();
+
+    $activity = Activity::create(
+        groupId: ActivityGroupId::fromString($context['groupId']),
+        createdBy: $adminId,
+        title: ActivityTitle::fromString('Corrida recém-finalizada')->value(),
+        description: ActivityDescription::fromString('Atividade para validação imediata')->value(),
+        window: $window,
+        meetingPoint: MeetingPoint::fromString('Portão principal')->value(),
+        route: ActivityRoute::fromString('Volta completa')->value(),
+        estimatedDistance: EstimatedDistance::fromMeters(3000)->value(),
+    );
+
+    $firstUser = ActivityUserId::fromString($context['userIds'][$memberEmails[0]]);
+    $secondUser = ActivityUserId::fromString($context['userIds'][$memberEmails[1]]);
+    $enrolledAt = Instant::fromDateTime(new DateTimeImmutable('-20 minutes'));
+
+    $activity->enroll($firstUser, $enrolledAt);
+    $activity->enroll($secondUser, $enrolledAt);
+    $activity->start($adminId, $startsAt);
+
+    $checkInAt = Instant::now();
+    $activity->checkIn($firstUser, $checkInAt);
+    $activity->checkIn($secondUser, $checkInAt);
+
+    $activity->finish($adminId, Instant::now());
+
+    /* @phpstan-ignore-next-line */
+    $this->api->getKernelBrowser()->getContainer()
+        ->get(ActivityRepositoryInterface::class)
+        ->save($activity);
+
+    $attendances = $this->api->get(
+        'app_activity_attendance_list',
+        [],
+        ['id' => $activity->id()->value()],
+        groupTestServer($context['adminToken']),
+    );
+
+    expect($attendances->getStatusCode())->toBe(Response::HTTP_OK);
+
+    $attendanceId = authTestBody($attendances)['data'][0]['id'];
+
+    $beforeValidation = $this->api->get(
+        'app_activity_list',
+        [],
+        ['groupId' => $context['groupId']],
+        groupTestServer($context['adminToken']),
+    );
+
+    $listedBefore = array_values(array_filter(
+        authTestBody($beforeValidation)['data'],
+        static fn (array $item): bool => $item['id'] === $activity->id()->value(),
+    ));
+
+    expect($listedBefore)->toHaveCount(1)
+        ->and($listedBefore[0]['checkedInCount'])->toBe(2)
+        ->and($listedBefore[0]['validatedCount'])->toBe(0)
+        ->and($listedBefore[0]['validationClosesAt'])->not->toBeNull();
+
+    $validate = $this->api->post(
+        'app_activity_attendance_validate',
+        [],
+        ['id' => $activity->id()->value(), 'attendanceId' => $attendanceId],
+        groupTestServer($context['adminToken']),
+    );
+
+    expect($validate->getStatusCode())->toBe(Response::HTTP_OK)
+        ->and(authTestBody($validate)['data']['status'])->toBe('validated');
+
+    $afterValidation = $this->api->get(
+        'app_activity_list',
+        [],
+        ['groupId' => $context['groupId']],
+        groupTestServer($context['adminToken']),
+    );
+
+    $listedAfter = array_values(array_filter(
+        authTestBody($afterValidation)['data'],
+        static fn (array $item): bool => $item['id'] === $activity->id()->value(),
+    ));
+
+    expect($listedAfter)->toHaveCount(1)
+        ->and($listedAfter[0]['validatedCount'])->toBe(1);
+});

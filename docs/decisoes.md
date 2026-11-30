@@ -631,11 +631,13 @@ O ciclo de vida tinha estados, mas não definia quando cada transição era perm
 | Check-in | `SCHEDULED`/`STARTED`, de `startsAt - 30 min` até `endsAt + 30 min` |
 | Iniciar | `SCHEDULED`, de `startsAt - 15 min` até `startsAt + 2 h` |
 | Finalizar | `STARTED`, até `startedAt + 24 h` |
-| Validar presença | `FINISHED`, de `max(finishedAt, endsAt + 30 min)` até `finishedAt + 48 h` |
+| Validar presença | `FINISHED`, de `finishedAt` até `finishedAt + 48 h` |
 | Cancelar | `SCHEDULED` |
 | Invalidar | `STARTED`/`FINISHED`, até 48 h após o encerramento; admin |
 
 Operações terminais são idempotentes no mesmo estado. As janelas ficam em `ActivityPolicy` e os métodos de domínio recebem `Instant $now` explícito.
+
+Como finalizar encerra o check-in (`SCHEDULED`/`STARTED` → `FINISHED`), a contagem de presenças já está congelada em `finishedAt`. Por isso a validação abre imediatamente após a finalização, sem esperar o fim previsto.
 
 ### Alternativas consideradas
 
@@ -659,7 +661,7 @@ O `DEC12` não definia o que é uma atividade válida nem o mínimo de participa
 ### Decisão
 
 - Atividade elegível: `FINISHED`, não cancelada/invalidada e com **pelo menos 2 check-ins**.
-- A validação abre depois do fechamento do check-in, tornando a contagem estável.
+- A validação abre na finalização; como finalizar encerra o check-in, a contagem está estável.
 - Cada presença validada gera XP uma única vez.
 - `AttendanceValidated` carrega `xpEligible`.
 - A validação pode ocorrer com menos de 2 check-ins, mas com `xpEligible=false`.

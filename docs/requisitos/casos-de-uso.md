@@ -128,7 +128,7 @@ Os diagramas detalhados abaixo mostram todos os atores e permissões de cada cas
 | UC-10.2 | Cancelar inscrição | RF10 | Usuário | Cancelar a própria inscrição na atividade. | `app_activity_enrollment_cancel` | Implementado |
 | UC-10.3 | Fazer check-in | RF10 | Usuário, Supervisor, Administrador de grupo | Registrar a presença no período de check-in. | `app_activity_check_in` | Implementado |
 | UC-10.4 | Listar presenças | RF10 | Administrador de grupo, Supervisor, Administração SIGAME | Listar inscrições, check-ins e validações da atividade. | `app_activity_attendance_list` | Implementado |
-| UC-10.5 | Validar presença | RF10 | Administrador de grupo, Supervisor, Administração SIGAME | Validar presenças e liberar o XP elegível. | `app_activity_attendance_validate` | Implementado |
+| UC-10.5 | Validar presença | RF10 | Administrador de grupo, Supervisor, Administração SIGAME | Validar presenças após a finalização e liberar o XP elegível. | `app_activity_attendance_validate` | Implementado |
 | UC-11.1 | Validar conflito de horário | RF11 | Sistema (agendador) | Recusar inscrição sobreposta a outra atividade do mesmo usuário. |  | Implementado |
 
 ## Gamificação e progressão

@@ -534,7 +534,7 @@ casos:
     modulo: Activities
     diagrama: presenca
     atores: [admin_grupo, supervisor, admin_sigame]
-    objetivo: Validar presenças e liberar o XP elegível.
+    objetivo: Validar presenças após a finalização e liberar o XP elegível.
     status: implementado
     api: true
     rotas: [app_activity_attendance_validate]

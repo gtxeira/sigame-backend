@@ -569,8 +569,7 @@ supervisor.
 - `RN10.10` Somente presença validada gera XP.
 - `RN10.11` Uma presença validada não pode gerar XP novamente.
 - `RN10.12` A validação exige check-in prévio.
-- `RN10.13` A validação só é permitida após a finalização e o fechamento do check-in, em até 48 horas após a
-  finalização.
+- `RN10.13` A validação é permitida imediatamente após a finalização, em até 48 horas após ela.
 - `RN10.14` A atividade só é elegível a XP com pelo menos 2 participantes com check-in.
 - `RN10.15` A validação pode ocorrer com menos de 2 check-ins, mas o evento indica `xpEligible=false`.
 

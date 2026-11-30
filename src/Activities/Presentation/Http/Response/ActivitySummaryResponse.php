@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Activities\Presentation\Http\Response;
 
 use App\Activities\Domain\Activity\Entity\Activity;
+use App\Activities\Domain\Activity\Policy\ActivityPolicy;
 use App\Activities\Domain\Activity\ValueObject\ActivityStatus;
 use App\Activities\Domain\Activity\ValueObject\ActivityUserId;
 use OpenApi\Attributes as OA;
@@ -35,6 +36,16 @@ final readonly class ActivitySummaryResponse
         public string $status,
         #[OA\Property(example: 2)]
         public int $enrolledCount,
+        #[OA\Property(example: 2)]
+        public int $checkedInCount,
+        #[OA\Property(example: 1)]
+        public int $validatedCount,
+        #[OA\Property(
+            format: 'date-time',
+            nullable: true,
+            description: 'Limite para validar presenças; nulo enquanto a atividade não foi finalizada.',
+        )]
+        public ?string $validationClosesAt,
         #[OA\Property(ref: ViewerAttendanceResponse::class, nullable: true)]
         public ?ViewerAttendanceResponse $viewerAttendance,
         #[OA\Property(example: true)]
@@ -48,6 +59,7 @@ final readonly class ActivitySummaryResponse
         bool $canManage,
     ): self {
         $attendance = null === $viewer ? null : $activity->attendanceFor($viewer);
+        $finishedAt = $activity->finishedAt();
 
         return new self(
             id: $activity->id()->value(),
@@ -61,6 +73,11 @@ final readonly class ActivitySummaryResponse
             estimatedDistanceMeters: $activity->estimatedDistanceMeters(),
             status: $activity->status()->value,
             enrolledCount: $activity->enrolledCount(),
+            checkedInCount: $activity->checkedInCount(),
+            validatedCount: $activity->validatedCount(),
+            validationClosesAt: null === $finishedAt
+                ? null
+                : ActivityPolicy::validationClosesAt($finishedAt)->toIsoStringWithMilliseconds(),
             viewerAttendance: null === $attendance ? null : ViewerAttendanceResponse::fromEntity($attendance),
             canManage: $canManage,
         );

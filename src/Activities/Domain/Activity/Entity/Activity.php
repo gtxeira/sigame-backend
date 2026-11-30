@@ -541,7 +541,9 @@ final class Activity
             return Result::failure([ActivityErrors::notFinished()]);
         }
 
-        if ($now->isBefore(ActivityPolicy::validationOpensAt($this->finishedAt, $this->endsAt))
+        // A finalização já encerra o check-in, então a contagem está congelada
+        // e a validação pode abrir imediatamente.
+        if ($now->isBefore($this->finishedAt)
             || $now->isAfter(ActivityPolicy::validationClosesAt($this->finishedAt))
         ) {
             return Result::failure([ActivityErrors::validationWindowClosed()]);

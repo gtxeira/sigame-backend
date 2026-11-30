@@ -26,7 +26,6 @@ final class ActivityPolicy
     public const int START_OPENS_BEFORE_MINUTES = 15;
     public const int START_CLOSES_AFTER_MINUTES = 120;
     public const int FINISH_WINDOW_AFTER_START_HOURS = 24;
-    public const int VALIDATION_OPENS_AFTER_SCHEDULED_END_MINUTES = 30;
     public const int VALIDATION_CLOSES_AFTER_FINISH_HOURS = 48;
     public const int INVALIDATION_WINDOW_HOURS = 48;
 
@@ -79,13 +78,6 @@ final class ActivityPolicy
     public static function finishClosesAt(Instant $startedAt): Instant
     {
         return self::addHours($startedAt, self::FINISH_WINDOW_AFTER_START_HOURS);
-    }
-
-    public static function validationOpensAt(Instant $finishedAt, Instant $scheduledEndsAt): Instant
-    {
-        $checkInClose = self::addMinutes($scheduledEndsAt, self::VALIDATION_OPENS_AFTER_SCHEDULED_END_MINUTES);
-
-        return $finishedAt->isAfter($checkInClose) ? $finishedAt : $checkInClose;
     }
 
     public static function validationClosesAt(Instant $finishedAt): Instant
