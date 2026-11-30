@@ -10,6 +10,7 @@ use App\Groups\Domain\Group\Repository\GroupRepositoryInterface;
 use App\Shared\Application\Event\EventDispatcherInterface;
 use App\Shared\Domain\ValueObject\Instant;
 use Psr\Clock\ClockInterface;
+use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 
 /**
  * Arquiva grupos que permanecem em formação sem atividade pelo período
@@ -18,6 +19,7 @@ use Psr\Clock\ClockInterface;
  * A operação é idempotente e revalida o estado do agregado sob lock antes de
  * arquivar, para não depender apenas do índice de consulta.
  */
+#[AsMessageHandler]
 final readonly class ArchiveIdleFormingGroupsHandler
 {
     private const string AUTOMATIC_REASON = 'Arquivado automaticamente por inatividade.';

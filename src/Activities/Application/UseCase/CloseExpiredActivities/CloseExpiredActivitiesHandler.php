@@ -9,11 +9,13 @@ use App\Activities\Domain\Activity\Event\ActivityFinished;
 use App\Activities\Domain\Activity\Repository\ActivityRepositoryInterface;
 use App\Shared\Application\Event\EventDispatcherInterface;
 use App\Shared\Domain\ValueObject\Instant;
+use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 
 /**
  * Fecha atividades iniciadas que excederam o prazo e cancela as que nunca
  * foram iniciadas. A operação é idempotente.
  */
+#[AsMessageHandler]
 final readonly class CloseExpiredActivitiesHandler
 {
     public function __construct(

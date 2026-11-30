@@ -16,10 +16,12 @@ use App\Gamification\Domain\Xp\ValueObject\XpKind;
 use App\Shared\Application\Event\EventDispatcherInterface;
 use App\Shared\Domain\ValueObject\Instant;
 use Psr\Clock\ClockInterface;
+use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 
 /**
  * Aplica os períodos completos de inatividade de forma idempotente.
  */
+#[AsMessageHandler]
 final readonly class ApplyInactivityDecayHandler
 {
     public function __construct(
