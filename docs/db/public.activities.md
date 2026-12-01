@@ -35,6 +35,9 @@ Raiz do agregado de atividades de grupo (janela e ciclo de vida).
 | invalidation_reason | varchar(500) | NULL::character varying | true |  |  |  |
 | created_at | timestamp(6) with time zone |  | false |  |  |  |
 | updated_at | timestamp(6) with time zone |  | false |  |  |  |
+| series_id | uuid |  | true |  |  |  |
+| occurrence_date | date |  | true |  |  |  |
+| series_customized | boolean | false | false |  |  |  |
 
 ## Contextos
 
@@ -56,6 +59,7 @@ Raiz do agregado de atividades de grupo (janela e ciclo de vida).
 | activities_id_not_null | n | NOT NULL id |
 | activities_meeting_point_not_null | n | NOT NULL meeting_point |
 | activities_route_not_null | n | NOT NULL route |
+| activities_series_customized_not_null | n | NOT NULL series_customized |
 | activities_starts_at_not_null | n | NOT NULL starts_at |
 | activities_status_not_null | n | NOT NULL status |
 | activities_title_not_null | n | NOT NULL title |
@@ -70,6 +74,7 @@ Raiz do agregado de atividades de grupo (janela e ciclo de vida).
 | idx_activities_group_starts_at | CREATE INDEX idx_activities_group_starts_at ON public.activities USING btree (group_id, starts_at) |
 | idx_activities_status_auto_close_at | CREATE INDEX idx_activities_status_auto_close_at ON public.activities USING btree (status, auto_close_at) |
 | idx_activities_created_by | CREATE INDEX idx_activities_created_by ON public.activities USING btree (created_by) |
+| uniq_activities_series_occurrence | CREATE UNIQUE INDEX uniq_activities_series_occurrence ON public.activities USING btree (series_id, occurrence_date) |
 
 ## Relacionamentos
 
@@ -87,6 +92,7 @@ erDiagram
 "public.activities" }o--|| "public.groups" : "Detected Relation"
 "public.group_memberships" }o--|| "public.groups" : "FOREIGN KEY (group_id) REFERENCES groups(id) ON DELETE CASCADE"
 "public.group_ownership_transfers" }o--|| "public.groups" : "FOREIGN KEY (group_id) REFERENCES groups(id) ON DELETE CASCADE"
+"public.activity_series" }o--|| "public.groups" : "Detected Relation"
 "public.groups" }o--|| "public.users" : "created_by"
 "public.groups" |o--o| "public.users" : "archived_by"
 "public.groups" |o--o| "public.users" : "deleted_by"
@@ -158,6 +164,9 @@ erDiagram
   uuid new_owner_id ""
   uuid actor_id ""
   uuid group_id FK ""
+}
+"public.activity_series" {
+  uuid group_id ""
 }
 "public.user_modalities" {
   uuid user_id FK ""

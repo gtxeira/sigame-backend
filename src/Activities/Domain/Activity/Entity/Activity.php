@@ -19,8 +19,10 @@ use App\Activities\Domain\Activity\ValueObject\AttendanceStatus;
 use App\Activities\Domain\Activity\ValueObject\EstimatedDistance;
 use App\Activities\Domain\Activity\ValueObject\MeetingPoint;
 use App\Activities\Domain\Error\ActivityErrors;
+use App\Activities\Domain\Series\ValueObject\ActivitySeriesId;
 use App\Shared\Domain\Functional\Result;
 use App\Shared\Domain\ValueObject\Instant;
+use DateTimeImmutable;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
@@ -34,6 +36,7 @@ use Doctrine\ORM\Mapping as ORM;
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'activities')]
+#[ORM\UniqueConstraint(name: 'uniq_activities_series_occurrence', columns: ['series_id', 'occurrence_date'])]
 #[ORM\Index(name: 'idx_activities_group_starts_at', columns: ['group_id', 'starts_at'])]
 #[ORM\Index(name: 'idx_activities_status_auto_close_at', columns: ['status', 'auto_close_at'])]
 #[ORM\Index(name: 'idx_activities_created_by', columns: ['created_by'])]
@@ -134,6 +137,15 @@ final class Activity
         #[ORM\Column(type: 'string', length: 500, nullable: true)]
         private ?string $invalidationReason,
 
+        #[ORM\Column(type: 'activity_series_id', nullable: true)]
+        private readonly ?ActivitySeriesId $seriesId,
+
+        #[ORM\Column(type: 'date_immutable', nullable: true)]
+        private ?DateTimeImmutable $occurrenceDate,
+
+        #[ORM\Column(type: 'boolean', options: ['default' => false])]
+        private bool $seriesCustomized,
+
         #[ORM\Column(type: 'instant')]
         private readonly Instant $createdAt,
 
@@ -153,6 +165,8 @@ final class Activity
         MeetingPoint $meetingPoint,
         ActivityRoute $route,
         EstimatedDistance $estimatedDistance,
+        ?ActivitySeriesId $seriesId = null,
+        ?DateTimeImmutable $occurrenceDate = null,
     ): self {
         $now = Instant::now();
 
@@ -182,6 +196,9 @@ final class Activity
             invalidatedAt: null,
             invalidatedBy: null,
             invalidationReason: null,
+            seriesId: $seriesId,
+            occurrenceDate: $occurrenceDate,
+            seriesCustomized: false,
             createdAt: $now,
             updatedAt: $now,
         );
@@ -668,6 +685,50 @@ final class Activity
     public function invalidationReason(): ?string
     {
         return $this->invalidationReason;
+    }
+
+    public function seriesId(): ?ActivitySeriesId
+    {
+        return $this->seriesId;
+    }
+
+    public function occurrenceDate(): ?DateTimeImmutable
+    {
+        return $this->occurrenceDate;
+    }
+
+    public function seriesCustomized(): bool
+    {
+        return $this->seriesCustomized;
+    }
+
+    /**
+     * Marca que a ocorrência foi alterada individualmente e não deve ser
+     * sobrescrita por uma edição de template da série.
+     */
+    public function markSeriesCustomized(): void
+    {
+        if (null === $this->seriesId || $this->seriesCustomized) {
+            return;
+        }
+
+        $this->seriesCustomized = true;
+        $this->touch();
+    }
+
+    /**
+     * Libera a vaga da série quando a ocorrência foi substituída por uma nova
+     * regra. A atividade cancelada permanece no histórico, mas deixa de ocupar
+     * a chave única e permite que a nova ocorrência use a mesma data.
+     */
+    public function releaseSeriesSlot(): void
+    {
+        if (null === $this->seriesId || null === $this->occurrenceDate) {
+            return;
+        }
+
+        $this->occurrenceDate = null;
+        $this->touch();
     }
 
     public function createdAt(): Instant

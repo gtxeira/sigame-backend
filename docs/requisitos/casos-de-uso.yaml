@@ -480,6 +480,77 @@ casos:
     api: true
     rotas: [app_activity_invalidate]
 
+  # ── RF22 — Criar e manter séries de atividades ─────────────────────────────
+  - id: UC-22.1
+    nome: Criar série de atividades
+    rf: RF22
+    modulo: Activities
+    diagrama: atividades
+    atores: [admin_grupo, admin_sigame]
+    objetivo: Criar uma série recorrente e materializar as próximas ocorrências.
+    precondicoes:
+      - Grupo ativo ou cheio no momento da criação.
+    status: implementado
+    api: true
+    rotas: [app_activity_series_create]
+    inclui: [UC-22.6]
+
+  - id: UC-22.2
+    nome: Consultar séries de atividades
+    rf: RF22
+    modulo: Activities
+    diagrama: atividades
+    atores: [usuario, admin_grupo, supervisor, admin_sigame]
+    objetivo: Listar e detalhar as séries do grupo e suas próximas ocorrências.
+    status: implementado
+    api: true
+    rotas: [app_activity_series_list, app_activity_series_show]
+
+  - id: UC-22.3
+    nome: Editar série de atividades
+    rf: RF22
+    modulo: Activities
+    diagrama: atividades
+    atores: [admin_grupo, admin_sigame]
+    objetivo: Atualizar o template ou a regra, inclusive desta ocorrência em diante.
+    status: implementado
+    api: true
+    rotas: [app_activity_series_update]
+
+  - id: UC-22.4
+    nome: Suspender ou reativar série
+    rf: RF22
+    modulo: Activities
+    diagrama: atividades
+    atores: [admin_grupo, admin_sigame]
+    objetivo: Interromper ou retomar a geração de ocorrências da série.
+    status: implementado
+    api: true
+    rotas: [app_activity_series_pause, app_activity_series_resume]
+
+  - id: UC-22.5
+    nome: Encerrar série de atividades
+    rf: RF22
+    modulo: Activities
+    diagrama: atividades
+    atores: [admin_grupo, admin_sigame]
+    objetivo: Encerrar a série e cancelar as ocorrências futuras ainda agendadas.
+    status: implementado
+    api: true
+    rotas: [app_activity_series_cancel]
+
+  - id: UC-22.6
+    nome: Gerar ocorrências recorrentes
+    rf: RF22
+    modulo: Activities
+    diagrama: atividades
+    atores: [sistema]
+    objetivo: Materializar as próximas ocorrências das séries ativas de forma idempotente.
+    status: implementado
+    api: false
+    rotas: []
+    motivo_sem_api: Rotina executada pelo scheduler de atividades, sem endpoint público.
+
   # ── RF10 — Presença / RF11 — Conflito de horário ───────────────────────────
   - id: UC-10.1
     nome: Inscrever-se em atividade

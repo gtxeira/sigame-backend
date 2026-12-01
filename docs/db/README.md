@@ -25,7 +25,7 @@ Modelo de dados do SIGAME (PostgreSQL 18, schema criado pelas migrations).
 | [public.refresh_tokens](public.refresh_tokens.md) | 8 | Refresh tokens opacos por família de sessão (somente hash). | BASE TABLE |
 | [public.groups](public.groups.md) | 17 | Raiz do agregado de grupos esportivos. | BASE TABLE |
 | [public.group_memberships](public.group_memberships.md) | 14 | Episódio de participação de um usuário em um grupo. | BASE TABLE |
-| [public.activities](public.activities.md) | 27 | Raiz do agregado de atividades de grupo (janela e ciclo de vida). | BASE TABLE |
+| [public.activities](public.activities.md) | 30 | Raiz do agregado de atividades de grupo (janela e ciclo de vida). | BASE TABLE |
 | [public.activity_attendances](public.activity_attendances.md) | 12 | Episódio de inscrição, check-in e presença em uma atividade. | BASE TABLE |
 | [public.activity_reschedules](public.activity_reschedules.md) | 9 | Histórico append-only de remarcações de atividade. | BASE TABLE |
 | [public.user_progress](public.user_progress.md) | 13 | Progresso agregado do usuário (XP, nível e ofensiva semanal). | BASE TABLE |
@@ -38,6 +38,7 @@ Modelo de dados do SIGAME (PostgreSQL 18, schema criado pelas migrations).
 | [public.identity_otp_challenges](public.identity_otp_challenges.md) | 8 | Desafio OTP de uso único para verificação de e-mail e reset de senha. | BASE TABLE |
 | [public.identity_password_reset_tickets](public.identity_password_reset_tickets.md) | 7 | Ticket temporário de troca de senha emitido após a validação do OTP. | BASE TABLE |
 | [public.admin_audit_entries](public.admin_audit_entries.md) | 9 | Auditoria append-only das ações da administração global. | BASE TABLE |
+| [public.activity_series](public.activity_series.md) | 24 |  | BASE TABLE |
 
 ## Relacionamentos
 
@@ -84,6 +85,7 @@ erDiagram
 "public.xp_events" }o--|| "public.users" : "Detected Relation"
 "public.xp_events" }o--o| "public.activities" : "Detected Relation"
 "public.user_achievements" }o--|| "public.users" : "Detected Relation"
+"public.activity_series" }o--|| "public.groups" : "Detected Relation"
 
 "public.users" {
   uuid id ""
@@ -168,6 +170,9 @@ erDiagram
 }
 "public.admin_audit_entries" {
   uuid actor_id ""
+}
+"public.activity_series" {
+  uuid group_id ""
 }
 ```
 

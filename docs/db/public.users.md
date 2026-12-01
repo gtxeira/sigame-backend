@@ -88,6 +88,7 @@ erDiagram
 "public.groups" }o--|| "public.users" : "created_by"
 "public.group_memberships" }o--|| "public.groups" : "FOREIGN KEY (group_id) REFERENCES groups(id) ON DELETE CASCADE"
 "public.group_ownership_transfers" }o--|| "public.groups" : "FOREIGN KEY (group_id) REFERENCES groups(id) ON DELETE CASCADE"
+"public.activity_series" }o--|| "public.groups" : "Detected Relation"
 "public.groups" |o--o| "public.users" : "archived_by"
 "public.groups" |o--o| "public.users" : "deleted_by"
 "public.groups" }o--|| "public.users" : "owner_id"
@@ -171,6 +172,9 @@ erDiagram
   uuid new_owner_id ""
   uuid actor_id ""
   uuid group_id FK ""
+}
+"public.activity_series" {
+  uuid group_id ""
 }
 "public.notifications" {
   uuid id ""

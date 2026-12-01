@@ -44,6 +44,22 @@ final class ActivityErrors
         );
     }
 
+    public static function seriesNotFound(): DomainError
+    {
+        return self::error(
+            code: ActivityErrorCode::ActivitySeriesNotFound,
+            message: 'A série de atividades não foi encontrada.',
+        );
+    }
+
+    public static function seriesNotActive(): DomainError
+    {
+        return self::error(
+            code: ActivityErrorCode::ActivitySeriesNotActive,
+            message: 'A série de atividades não está ativa e não pode ser alterada.',
+        );
+    }
+
     public static function windowInvalid(int $minimum, int $maximum): DomainError
     {
         return self::error(

@@ -7,6 +7,7 @@ use App\Activities\Infrastructure\Persistence\ORM\Type\ActivityGroupIdType;
 use App\Activities\Infrastructure\Persistence\ORM\Type\ActivityIdType;
 use App\Activities\Infrastructure\Persistence\ORM\Type\ActivityRescheduleIdType;
 use App\Activities\Infrastructure\Persistence\ORM\Type\ActivityRouteType;
+use App\Activities\Infrastructure\Persistence\ORM\Type\ActivitySeriesIdType;
 use App\Activities\Infrastructure\Persistence\ORM\Type\ActivityTitleType;
 use App\Activities\Infrastructure\Persistence\ORM\Type\ActivityUserIdType;
 use App\Activities\Infrastructure\Persistence\ORM\Type\AttendanceIdType;
@@ -89,6 +90,7 @@ return static function (ContainerConfigurator $containerConfigurator): void {
                 'activity_id' => ActivityIdType::class,
                 'attendance_id' => AttendanceIdType::class,
                 'activity_reschedule_id' => ActivityRescheduleIdType::class,
+                'activity_series_id' => ActivitySeriesIdType::class,
                 'activity_group_id' => ActivityGroupIdType::class,
                 'activity_user_id' => ActivityUserIdType::class,
                 'activity_title' => ActivityTitleType::class,

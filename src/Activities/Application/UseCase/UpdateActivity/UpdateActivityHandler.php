@@ -165,6 +165,7 @@ final readonly class UpdateActivityHandler
                 }
             }
 
+            $activity->markSeriesCustomized();
             $this->activityRepository->save($activity);
 
             if ($detailsProvided) {

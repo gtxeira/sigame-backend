@@ -70,6 +70,7 @@ Não altere o texto de uma decisão antiga para "corrigir" a história: se a dec
 | [ADR-047](#adr-047--conquistas-como-marcos-permanentes) | Conquistas como marcos permanentes | Vigente |
 | [ADR-048](#adr-048--console-administrativo-global-e-trilha-de-auditoria-append-only) | Console administrativo global e trilha de auditoria append-only | Vigente |
 | [ADR-049](#adr-049--exportações-csv-síncronas) | Exportações CSV síncronas | Vigente |
+| [ADR-050](#adr-050--séries-de-atividades-recorrentes-com-ocorrências-materializadas) | Séries de atividades recorrentes com ocorrências materializadas | Vigente |
 
 Decisões de produto fechadas: [`DEC09`](#dec09--backend-em-symfony), [`DEC13`](#dec13--cpf-opcional-no-cadastro-e-write-once), [`DEC14`](#dec14--login-social-google-nesta-entrega), [`DEC01`](#adr-024--conflito-de-horário-sem-margem-e-sem-exceção), [`DEC10`](#adr-025--janela-operacional-da-atividade-check-in-e-validação), [`DEC11`](#adr-027--poderes-de-atividade-do-supervisor), [`DEC12`](#adr-026--atividade-válida-para-xp-e-mínimo-de-participantes), [`DEC02`](#adr-033--curva-de-níveis-e-xp-por-atividade), [`DEC03`](#adr-035--deleveling-e-piso-no-nível-2), [`DEC04`](#adr-037--notificações-multicanal-com-inbox-canais-e-mercure) e [`DEC05`](#adr-038--denúncias-e-bloqueios-fora-da-v1).
 
@@ -1727,3 +1728,45 @@ volume pequeno e não possui infraestrutura de relatórios assíncronos (a Fase 
 - O tempo de resposta cresce com o volume; o limite prático fica documentado como dívida até o relatório assíncrono.
 - `Exportar` passa a ser um verbo aprovado nos summaries da OpenAPI.
 - Testes: `AdminExportTest` e o passthrough de CSV no BFF.
+
+---
+
+## ADR-050 — Séries de atividades recorrentes com ocorrências materializadas
+
+### Contexto
+
+Os grupos precisavam manter encontros fixos (por exemplo, toda terça e quinta às 19h) sem que o administrador criasse
+uma atividade para cada data. O agregado `Activity` já concentra janela, ciclo de vida, inscrição, presença e XP; fazer
+listagens e presença entenderem atividades virtuais quebraria esse modelo.
+
+### Decisão
+
+- Introduzir `ActivitySeries`, dono do template (título, descrição, local, trajeto, distância e duração) e da regra de
+  recorrência.
+- Materializar cada ocorrência como uma `Activity` comum, com `series_id` e `occurrence_date`; o índice único
+  `(series_id, occurrence_date)` é a chave de idempotência.
+- A materialização mantém até 14 ocorrências futuras e no máximo 8 semanas à frente. Criação, edição e retomada
+  materializam imediatamente; o scheduler de atividades repõe o horizonte de hora em hora.
+- A regra suporta frequência diária (intervalo de 1 a 7 dias) e semanal (intervalo de 1 a 4 semanas e um ou mais dias
+  ISO 1–7), com término por data, por número de encontros ou contínuo.
+- A data local da ocorrência nunca muda ao remarcar; cancelar mantém a linha para impedir que o job a recrie.
+- Edições individuais marcam `series_customized` e não são sobrescritas por atualizações de template. A edição da série
+  com `effectiveFrom` encerra a anterior na véspera e cria uma nova a partir da ocorrência escolhida.
+- A geração é silenciosa. Criação, edição, suspensão, reativação e encerramento publicam um evento de série e geram uma
+  única notificação para os membros aprovados.
+- Grupo em formação não recebe novas ocorrências; grupo arquivado suspende a série e grupo excluído a encerra.
+
+### Alternativas consideradas
+
+- **Guardar a RRULE na própria `Activity`.** Rejeitada: mistura template e ocorrência e obriga listagem, conflito e
+  presença a tratar atividades virtuais.
+- **Calcular ocorrências somente na leitura.** Rejeitada: quebra paginação, inscrição, check-in, XP e notificações, que
+  pressupõem uma linha em `activities`.
+- **RRULE completo (RFC 5545).** Adiado: o caso principal é semanal e a biblioteca adicionaria complexidade sem uso.
+
+### Consequências
+
+- Uma série encerrada deixa ocorrências canceladas no histórico; elas contam para `maxOccurrences` e não são recriadas.
+- Mudanças de regra cancelam ocorrências futuras e perdem inscrições; a notificação de série avisa o grupo.
+- O scheduler de atividades passa a ter duas rotinas: fechamento automático (5 minutos) e geração de séries (1 hora).
+- Testes: `RecurrenceRuleTest`, `ActivitySeriesTest` e a suíte de arquitetura/documentação.

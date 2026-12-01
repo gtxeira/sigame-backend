@@ -9,6 +9,7 @@ use App\Activities\Domain\Activity\ValueObject\ActivityGroupId;
 use App\Activities\Domain\Activity\ValueObject\ActivityId;
 use App\Activities\Domain\Activity\ValueObject\ActivityUserId;
 use App\Activities\Domain\Activity\ValueObject\ActivityWindow;
+use App\Activities\Domain\Series\ValueObject\ActivitySeriesId;
 use App\Shared\Domain\ValueObject\Instant;
 
 /**
@@ -76,6 +77,29 @@ interface ActivityRepositoryInterface
      * @return list<ActivityId>
      */
     public function findScheduledIdsByGroup(ActivityGroupId $groupId): array;
+
+    /**
+     * Ocorrências agendadas de uma série, opcionalmente limitadas.
+     *
+     * @return list<Activity>
+     */
+    public function findScheduledBySeries(
+        ActivitySeriesId $seriesId,
+        Instant $from,
+        ?int $limit = null,
+    ): array;
+
+    /**
+     * Datas locais das ocorrências já materializadas (formato Y-m-d).
+     *
+     * @return list<string>
+     */
+    public function findOccurrenceDatesBySeries(ActivitySeriesId $seriesId): array;
+
+    /**
+     * Total de ocorrências já materializadas, inclusive canceladas.
+     */
+    public function countBySeries(ActivitySeriesId $seriesId): int;
 
     /**
      * @return list<ActivityId>

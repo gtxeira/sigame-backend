@@ -11,6 +11,11 @@ use App\Activities\Domain\Activity\Event\ActivityInvalidated;
 use App\Activities\Domain\Activity\Event\ActivityRescheduled;
 use App\Activities\Domain\Activity\Event\ActivityUpdated;
 use App\Activities\Domain\Activity\Event\AttendanceValidated;
+use App\Activities\Domain\Series\Event\ActivitySeriesCreated;
+use App\Activities\Domain\Series\Event\ActivitySeriesEnded;
+use App\Activities\Domain\Series\Event\ActivitySeriesPaused;
+use App\Activities\Domain\Series\Event\ActivitySeriesResumed;
+use App\Activities\Domain\Series\Event\ActivitySeriesUpdated;
 use App\Notifications\Application\Service\NotificationIntent;
 use App\Notifications\Application\Service\NotificationRequestPublisher;
 use App\Notifications\Domain\Notification\ValueObject\NotificationType;
@@ -122,6 +127,90 @@ final readonly class ActivityNotificationListener
             ],
             actorId: $event->actorId(),
             automatic: $event->automatic(),
+        ));
+    }
+
+    #[AsEventListener(event: 'activity.series.created')]
+    public function onActivitySeriesCreated(ActivitySeriesCreated $event): void
+    {
+        $this->publisher->publish(new NotificationIntent(
+            type: NotificationType::ACTIVITY_SERIES_CREATED,
+            deduplicationKey: 'activity-series-created:'.$event->seriesId(),
+            context: [
+                'seriesId' => $event->seriesId(),
+                'groupId' => $event->groupId(),
+                'title' => $event->title(),
+                'schedule' => $event->schedule(),
+            ],
+            actorId: $event->createdBy(),
+        ));
+    }
+
+    #[AsEventListener(event: 'activity.series.updated')]
+    public function onActivitySeriesUpdated(ActivitySeriesUpdated $event): void
+    {
+        $this->publisher->publish(new NotificationIntent(
+            type: NotificationType::ACTIVITY_SERIES_UPDATED,
+            deduplicationKey: 'activity-series-updated:'.$event->seriesId().':'.$event->occurredAt()->toIsoStringWithMicroseconds(),
+            context: [
+                'seriesId' => $event->seriesId(),
+                'groupId' => $event->groupId(),
+                'title' => $event->title(),
+                'schedule' => $event->schedule(),
+                'status' => 'updated',
+                'split' => $event->split(),
+            ],
+            actorId: $event->actorId(),
+        ));
+    }
+
+    #[AsEventListener(event: 'activity.series.paused')]
+    public function onActivitySeriesPaused(ActivitySeriesPaused $event): void
+    {
+        $this->publisher->publish(new NotificationIntent(
+            type: NotificationType::ACTIVITY_SERIES_UPDATED,
+            deduplicationKey: 'activity-series-paused:'.$event->seriesId().':'.$event->occurredAt()->toIsoStringWithMicroseconds(),
+            context: [
+                'seriesId' => $event->seriesId(),
+                'groupId' => $event->groupId(),
+                'title' => $event->title(),
+                'schedule' => '',
+                'status' => 'paused',
+            ],
+            actorId: $event->actorId(),
+        ));
+    }
+
+    #[AsEventListener(event: 'activity.series.resumed')]
+    public function onActivitySeriesResumed(ActivitySeriesResumed $event): void
+    {
+        $this->publisher->publish(new NotificationIntent(
+            type: NotificationType::ACTIVITY_SERIES_UPDATED,
+            deduplicationKey: 'activity-series-resumed:'.$event->seriesId().':'.$event->occurredAt()->toIsoStringWithMicroseconds(),
+            context: [
+                'seriesId' => $event->seriesId(),
+                'groupId' => $event->groupId(),
+                'title' => $event->title(),
+                'schedule' => $event->schedule(),
+                'status' => 'resumed',
+            ],
+            actorId: $event->actorId(),
+        ));
+    }
+
+    #[AsEventListener(event: 'activity.series.ended')]
+    public function onActivitySeriesEnded(ActivitySeriesEnded $event): void
+    {
+        $this->publisher->publish(new NotificationIntent(
+            type: NotificationType::ACTIVITY_SERIES_ENDED,
+            deduplicationKey: 'activity-series-ended:'.$event->seriesId(),
+            context: [
+                'seriesId' => $event->seriesId(),
+                'groupId' => $event->groupId(),
+                'title' => $event->title(),
+                'reason' => $event->reason(),
+            ],
+            actorId: $event->actorId(),
         ));
     }
 

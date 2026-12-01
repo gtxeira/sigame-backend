@@ -104,3 +104,49 @@ function activityTestEnroll(
         groupTestServer($accessToken),
     );
 }
+
+/**
+ * @param array<string, mixed> $overrides
+ *
+ * @return array<string, mixed>
+ */
+function activitySeriesTestPayload(array $overrides = []): array
+{
+    $startsAt = new DateTimeImmutable('+2 days 19:00', new DateTimeZone('America/Sao_Paulo'));
+
+    return array_merge([
+        'title' => 'Corrida recorrente',
+        'description' => 'Encontro semanal do grupo.',
+        'startsAt' => $startsAt->format(DateTimeInterface::RFC3339_EXTENDED),
+        'estimatedDurationMinutes' => 60,
+        'meetingPoint' => 'Portão principal do parque',
+        'route' => 'Volta completa na pista externa',
+        'estimatedDistanceMeters' => 5000,
+        'recurrence' => [
+            'frequency' => 'weekly',
+            'interval' => 1,
+            'byWeekday' => [(int) $startsAt->format('N')],
+        ],
+    ], $overrides);
+}
+
+/**
+ * @param array<string, mixed> $overrides
+ *
+ * @return array<string, mixed>
+ */
+function activitySeriesTestCreate(
+    FunctionalTestCase $test,
+    string $accessToken,
+    string $groupId,
+    array $overrides = [],
+): array {
+    $response = $test->api->post(
+        'app_activity_series_create',
+        activitySeriesTestPayload($overrides),
+        ['groupId' => $groupId],
+        groupTestServer($accessToken),
+    );
+
+    return authTestBody($response)['data'];
+}

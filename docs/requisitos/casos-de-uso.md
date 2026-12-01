@@ -9,12 +9,12 @@ Catálogo derivado de [`casos-de-uso.yaml`](casos-de-uso.yaml), validado contra 
 
 | Métrica | Valor |
 | ------- | ----- |
-| Requisitos funcionais | 22 |
-| Casos de uso | 75 |
-| Casos implementados | 64 |
+| Requisitos funcionais | 23 |
+| Casos de uso | 81 |
+| Casos implementados | 70 |
 | Casos em roadmap | 9 |
 | Casos adiados | 2 |
-| Rotas da API mapeadas | 82 |
+| Rotas da API mapeadas | 89 |
 | Diagramas | 15 |
 
 ## Visão geral
@@ -115,6 +115,12 @@ Os diagramas detalhados abaixo mostram todos os atores e permissões de cada cas
 | UC-09.5 | Iniciar atividade | RF09 | Administrador de grupo, Supervisor, Administração SIGAME | Iniciar a atividade dentro da janela operacional. | `app_activity_start` | Implementado |
 | UC-09.6 | Finalizar atividade | RF09 | Administrador de grupo, Supervisor, Administração SIGAME | Finalizar a atividade dentro do prazo e disparar a apuração de XP. | `app_activity_finish` | Implementado |
 | UC-09.7 | Invalidar atividade | RF09 | Administrador de grupo, Administração SIGAME | Invalidar a atividade com motivo e estornar o XP concedido. | `app_activity_invalidate` | Implementado |
+| UC-22.1 | Criar série de atividades | RF22 | Administrador de grupo, Administração SIGAME | Criar uma série recorrente e materializar as próximas ocorrências. | `app_activity_series_create` | Implementado |
+| UC-22.2 | Consultar séries de atividades | RF22 | Usuário, Administrador de grupo, Supervisor, Administração SIGAME | Listar e detalhar as séries do grupo e suas próximas ocorrências. | `app_activity_series_list`<br>`app_activity_series_show` | Implementado |
+| UC-22.3 | Editar série de atividades | RF22 | Administrador de grupo, Administração SIGAME | Atualizar o template ou a regra, inclusive desta ocorrência em diante. | `app_activity_series_update` | Implementado |
+| UC-22.4 | Suspender ou reativar série | RF22 | Administrador de grupo, Administração SIGAME | Interromper ou retomar a geração de ocorrências da série. | `app_activity_series_pause`<br>`app_activity_series_resume` | Implementado |
+| UC-22.5 | Encerrar série de atividades | RF22 | Administrador de grupo, Administração SIGAME | Encerrar a série e cancelar as ocorrências futuras ainda agendadas. | `app_activity_series_cancel` | Implementado |
+| UC-22.6 | Gerar ocorrências recorrentes | RF22 | Sistema (agendador) | Materializar as próximas ocorrências das séries ativas de forma idempotente. |  | Implementado |
 
 ## Inscrição e presença
 

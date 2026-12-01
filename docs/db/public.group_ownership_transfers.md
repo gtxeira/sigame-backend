@@ -81,6 +81,7 @@ erDiagram
 "public.group_ownership_transfers" }o--|| "public.groups" : "FOREIGN KEY (group_id) REFERENCES groups(id) ON DELETE CASCADE"
 "public.group_memberships" }o--|| "public.groups" : "FOREIGN KEY (group_id) REFERENCES groups(id) ON DELETE CASCADE"
 "public.activities" }o--|| "public.groups" : "Detected Relation"
+"public.activity_series" }o--|| "public.groups" : "Detected Relation"
 
 "public.group_ownership_transfers" {
   uuid previous_owner_id ""
@@ -162,6 +163,9 @@ erDiagram
 }
 "public.user_achievements" {
   uuid user_id ""
+}
+"public.activity_series" {
+  uuid group_id ""
 }
 ```
 

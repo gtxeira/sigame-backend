@@ -15,8 +15,11 @@ use App\Activities\Domain\Activity\ValueObject\ActivityStatus;
 use App\Activities\Domain\Activity\ValueObject\ActivityUserId;
 use App\Activities\Domain\Activity\ValueObject\ActivityWindow;
 use App\Activities\Domain\Activity\ValueObject\AttendanceStatus;
+use App\Activities\Domain\Series\ValueObject\ActivitySeriesId;
 use App\Shared\Domain\ValueObject\Instant;
 use App\Shared\Infrastructure\Persistence\AbstractRepository;
+use DateTimeImmutable;
+use DateTimeInterface;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\QueryBuilder;
@@ -303,6 +306,61 @@ final class DoctrineActivityRepository extends AbstractRepository implements Act
             static fn (mixed $value): ActivityId => ActivityId::fromString((string) $value),
             $rows,
         ));
+    }
+
+    public function findScheduledBySeries(
+        ActivitySeriesId $seriesId,
+        Instant $from,
+        ?int $limit = null,
+    ): array {
+        $query = $this->createQueryBuilder('a')
+            ->where('a.seriesId = :seriesId')
+            ->andWhere('a.status = :status')
+            ->andWhere('a.startsAt >= :from')
+            ->setParameter('seriesId', $seriesId, 'activity_series_id')
+            ->setParameter('status', ActivityStatus::SCHEDULED->value)
+            ->setParameter('from', $from, 'instant')
+            ->orderBy('a.startsAt', SortDirection::Ascending)
+            ->getQuery();
+
+        if (null !== $limit) {
+            $query->setMaxResults($limit);
+        }
+
+        /** @var list<Activity> $activities */
+        $activities = $query->getResult();
+
+        return $activities;
+    }
+
+    public function findOccurrenceDatesBySeries(ActivitySeriesId $seriesId): array
+    {
+        $rows = $this->createQueryBuilder('a')
+            ->select('a.occurrenceDate')
+            ->where('a.seriesId = :seriesId')
+            ->andWhere('a.occurrenceDate IS NOT NULL')
+            ->setParameter('seriesId', $seriesId, 'activity_series_id')
+            ->getQuery()
+            ->getSingleColumnResult();
+
+        return array_values(array_map(
+            static fn (mixed $value): string => $value instanceof DateTimeInterface
+                ? $value->format('Y-m-d')
+                : (new DateTimeImmutable((string) $value))->format('Y-m-d'),
+            $rows,
+        ));
+    }
+
+    public function countBySeries(ActivitySeriesId $seriesId): int
+    {
+        $count = $this->createQueryBuilder('a')
+            ->select('COUNT(a.id)')
+            ->where('a.seriesId = :seriesId')
+            ->setParameter('seriesId', $seriesId, 'activity_series_id')
+            ->getQuery()
+            ->getSingleScalarResult();
+
+        return (int) $count;
     }
 
     private function applyFilters(QueryBuilder $queryBuilder, ActivitySearchCriteria $criteria): void

@@ -73,6 +73,7 @@ atualizado no levantamento.
 | Inscrição e conflito de horário                                                                                                        | Implementado  | `EnrollInActivityHandler`, `DoctrineActivityRepository::hasConflictingAttendance()`                           |
 | Check-in e validação de presença                                                                                                       | Implementado  | `CheckInHandler`, `ValidateAttendanceHandler` e `AttendanceValidated`                                         |
 | Fechamento automático de atividades                                                                                                    | Implementado  | `ActivityClosingSchedule`, `CloseExpiredActivitiesHandler` e serviço `scheduler`                              |
+| Atividades recorrentes                                                                                                                 | Implementado  | `ActivitySeries`, `ActivitySeriesMaterializer`, `ActivitySeriesController` e `scheduler_activities`           |
 | Gamificação — fundação, ledger e XP                                                                                                    | Implementado  | `UserProgress`, `XpEvent`, `LevelCurve` e `ActivityXpPolicy`                                                  |
 | Ofensiva semanal                                                                                                                       | Implementado  | `WEEKLY_START`, `WEEKLY_GOAL`, `StreakCalculator` e `WeeklyBonusAwarder`                                      |
 | Deleveling por inatividade                                                                                                             | Implementado  | `DelevelingPolicy`, `ApplyInactivityDecayHandler` e schedule diário                                           |
@@ -315,6 +316,17 @@ comportamento pelo caminho do chamador estiverem verdes.
 
 - [x] Testes de domínio, policy, handler de fechamento, repositório e HTTP.
 - [x] Executar `just composer quality` no fechamento da fase.
+
+#### 5.8 Atividades recorrentes
+
+- [x] Agregado `ActivitySeries` com template e regra própria.
+- [x] `RecurrenceRule` diária (1–7 dias) e semanal (1–4 semanas, dias ISO).
+- [x] Materialização idempotente por `(series_id, occurrence_date)`, limitada a 14 ocorrências e 8 semanas.
+- [x] `GenerateActivitySeriesHandler` no scheduler de atividades, de hora em hora.
+- [x] Rotas `app_activity_series_*` para criar, listar, detalhar, editar, pausar, retomar e encerrar.
+- [x] Edição "esta e as próximas" via `effectiveFrom`, com split da série.
+- [x] Notificações únicas por evento de série e geração silenciosa.
+- [x] Grupo em formação bloqueia geração; arquivamento suspende e exclusão encerra a série.
 
 ### Fase 6 — Gamification
 
@@ -645,6 +657,7 @@ entrypoint do container.
 | `Version20261112160821` | 2026-11-12 | Adiciona `activated_at`, campos de arquivamento e exclusão em `groups`; backfill e índices de inatividade e dedupe.           |
 | `Version20261113022101` | 2026-11-13 | Cria `user_achievements` e faz backfill da conquista `LENDA` para usuários no nível 10.                                       |
 | `Version20261116014724` | 2026-11-16 | Cria `admin_audit_entries` para a trilha de auditoria da administração, com índices de período, alvo, autor e ação.            |
+| `Version20261130214852` | 2026-11-30 | Cria `activity_series` e adiciona `series_id`, `occurrence_date` e `series_customized` em `activities`.                        |
 
 A edição parcial de perfil não exigiu migration: `height_cm`, `weight_kg` e `user_modalities` já existiam. A foto passou
 de URL para chave de objeto em `Version20261108120000`.

@@ -75,6 +75,12 @@ final readonly class ActivityResponse
         public ?ViewerAttendanceResponse $viewerAttendance,
         #[OA\Property(example: true)]
         public bool $canManage,
+        #[OA\Property(format: 'uuid', nullable: true)]
+        public ?string $seriesId,
+        #[OA\Property(format: 'date', nullable: true, example: '2026-12-01')]
+        public ?string $occurrenceDate,
+        #[OA\Property(example: false)]
+        public bool $seriesCustomized,
         #[OA\Property(format: 'date-time')]
         public string $createdAt,
         #[OA\Property(format: 'date-time')]
@@ -121,6 +127,9 @@ final readonly class ActivityResponse
             xpEligible: $activity->isXpEligible(),
             viewerAttendance: null === $attendance ? null : ViewerAttendanceResponse::fromEntity($attendance),
             canManage: $canManage,
+            seriesId: $activity->seriesId()?->value(),
+            occurrenceDate: $activity->occurrenceDate()?->format('Y-m-d'),
+            seriesCustomized: $activity->seriesCustomized(),
             createdAt: $activity->createdAt()->toIsoStringWithMilliseconds(),
             updatedAt: $activity->updatedAt()->toIsoStringWithMilliseconds(),
         );

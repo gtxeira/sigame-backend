@@ -8,7 +8,7 @@ Raiz do agregado de grupos esportivos.
 
 | Nome | Tipo | Padrão | Nulo | Filhos | Pais | Comentário |
 | ---- | ---- | ------ | ---- | ------ | ---- | ---------- |
-| id | uuid |  | false | [public.group_memberships](public.group_memberships.md) [public.group_ownership_transfers](public.group_ownership_transfers.md) [public.activities](public.activities.md) |  |  |
+| id | uuid |  | false | [public.group_memberships](public.group_memberships.md) [public.group_ownership_transfers](public.group_ownership_transfers.md) [public.activities](public.activities.md) [public.activity_series](public.activity_series.md) |  |  |
 | created_by | uuid |  | false |  | [public.users](public.users.md) |  |
 | name | varchar(80) |  | false |  |  |  |
 | description | varchar(500) | NULL::character varying | true |  |  |  |
@@ -77,6 +77,7 @@ erDiagram
 "public.activities" |o--o| "public.users" : "finished_by"
 "public.activities" |o--o| "public.users" : "cancelled_by"
 "public.activities" |o--o| "public.users" : "invalidated_by"
+"public.activity_series" }o--|| "public.groups" : "Detected Relation"
 "public.groups" }o--|| "public.users" : "created_by"
 "public.user_modalities" }o--|| "public.users" : "FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE"
 "public.user_identities" }o--|| "public.users" : "FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE"
@@ -142,6 +143,9 @@ erDiagram
 "public.xp_events" {
   uuid user_id ""
   varchar_64_ activity_id ""
+}
+"public.activity_series" {
+  uuid group_id ""
 }
 "public.user_modalities" {
   uuid user_id FK ""

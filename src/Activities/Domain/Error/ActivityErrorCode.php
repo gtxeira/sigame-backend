@@ -18,6 +18,7 @@ enum ActivityErrorCode: string
     case ActivityGroupNotFound = 'ACTIVITY_GROUP_NOT_FOUND';
     case ActivityAttendanceNotFound = 'ACTIVITY_ATTENDANCE_NOT_FOUND';
     case ActivityEnrollmentNotFound = 'ACTIVITY_ENROLLMENT_NOT_FOUND';
+    case ActivitySeriesNotFound = 'ACTIVITY_SERIES_NOT_FOUND';
 
     case ActivityWindowInvalid = 'ACTIVITY_WINDOW_INVALID';
     case ActivityStartInPast = 'ACTIVITY_START_IN_PAST';
@@ -32,6 +33,7 @@ enum ActivityErrorCode: string
     case ActivityNotFinished = 'ACTIVITY_NOT_FINISHED';
     case ActivityCancelled = 'ACTIVITY_CANCELLED';
     case ActivityInvalidated = 'ACTIVITY_INVALIDATED';
+    case ActivitySeriesNotActive = 'ACTIVITY_SERIES_NOT_ACTIVE';
     case ActivityStartWindowClosed = 'ACTIVITY_START_WINDOW_CLOSED';
     case ActivityFinishWindowClosed = 'ACTIVITY_FINISH_WINDOW_CLOSED';
     case ActivityInvalidationWindowClosed = 'ACTIVITY_INVALIDATION_WINDOW_CLOSED';
@@ -50,7 +52,8 @@ enum ActivityErrorCode: string
             self::ActivityNotFound,
             self::ActivityGroupNotFound,
             self::ActivityAttendanceNotFound,
-            self::ActivityEnrollmentNotFound => ErrorKind::NotFound,
+            self::ActivityEnrollmentNotFound,
+            self::ActivitySeriesNotFound => ErrorKind::NotFound,
 
             self::ActivityWindowInvalid,
             self::ActivityStartInPast => ErrorKind::Validation,

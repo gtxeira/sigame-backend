@@ -40,6 +40,7 @@ erDiagram
 "public.xp_events" }o--|| "public.users" : "Detected Relation"
 "public.xp_events" }o--o| "public.activities" : "Detected Relation"
 "public.user_achievements" }o--|| "public.users" : "Detected Relation"
+"public.activity_series" }o--|| "public.groups" : "Detected Relation"
 
 "public.users" {
   uuid id ""
@@ -124,4 +125,7 @@ erDiagram
 }
 "public.admin_audit_entries" {
   uuid actor_id ""
+}
+"public.activity_series" {
+  uuid group_id ""
 }

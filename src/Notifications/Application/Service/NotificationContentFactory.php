@@ -48,6 +48,9 @@ final readonly class NotificationContentFactory
             NotificationType::ACTIVITY_CANCELLED => $this->activityCancelled($context),
             NotificationType::ACTIVITY_INVALIDATED => $this->activityInvalidated($context),
             NotificationType::ACTIVITY_FINISHED => $this->activityFinished($context),
+            NotificationType::ACTIVITY_SERIES_CREATED => $this->activitySeriesCreated($context),
+            NotificationType::ACTIVITY_SERIES_UPDATED => $this->activitySeriesUpdated($context),
+            NotificationType::ACTIVITY_SERIES_ENDED => $this->activitySeriesEnded($context),
             NotificationType::ATTENDANCE_VALIDATED => $this->attendanceValidated($context),
             NotificationType::LEVEL_REACHED => $this->levelReached($context),
             NotificationType::LEVEL_LOST => $this->levelLost($context),
@@ -552,6 +555,102 @@ final readonly class NotificationContentFactory
                 'activityId' => $activity->id,
                 'groupId' => $activity->groupId,
                 'automatic' => $this->bool($context, 'automatic'),
+            ],
+        );
+    }
+
+    /**
+     * @param array<string, scalar|array<array-key, scalar>|null> $context
+     */
+    private function activitySeriesCreated(array $context): ?NotificationContent
+    {
+        $group = $this->audience->group($this->string($context, 'groupId'));
+
+        if (null === $group) {
+            return null;
+        }
+
+        $title = $this->string($context, 'title');
+        $schedule = $this->string($context, 'schedule');
+
+        return new NotificationContent(
+            title: 'Nova atividade recorrente',
+            body: sprintf('%s no grupo %s: %s.', $title, $group->name, $schedule),
+            payload: [
+                'seriesId' => $this->string($context, 'seriesId'),
+                'groupId' => $group->id,
+                'automatic' => false,
+            ],
+        );
+    }
+
+    /**
+     * @param array<string, scalar|array<array-key, scalar>|null> $context
+     */
+    private function activitySeriesUpdated(array $context): ?NotificationContent
+    {
+        $group = $this->audience->group($this->string($context, 'groupId'));
+
+        if (null === $group) {
+            return null;
+        }
+
+        $title = $this->string($context, 'title');
+        $schedule = $this->string($context, 'schedule');
+        $status = $this->string($context, 'status');
+
+        [$notificationTitle, $body] = match ($status) {
+            'paused' => [
+                'Atividade recorrente suspensa',
+                sprintf('A série %s do grupo %s foi suspensa.', $title, $group->name),
+            ],
+            'resumed' => [
+                'Atividade recorrente reativada',
+                sprintf('A série %s do grupo %s foi reativada: %s.', $title, $group->name, $schedule),
+            ],
+            default => [
+                'Atividade recorrente atualizada',
+                sprintf('A série %s do grupo %s foi atualizada: %s.', $title, $group->name, $schedule),
+            ],
+        };
+
+        return new NotificationContent(
+            title: $notificationTitle,
+            body: $body,
+            payload: [
+                'seriesId' => $this->string($context, 'seriesId'),
+                'groupId' => $group->id,
+                'automatic' => false,
+            ],
+        );
+    }
+
+    /**
+     * @param array<string, scalar|array<array-key, scalar>|null> $context
+     */
+    private function activitySeriesEnded(array $context): ?NotificationContent
+    {
+        $group = $this->audience->group($this->string($context, 'groupId'));
+
+        if (null === $group) {
+            return null;
+        }
+
+        $title = $this->string($context, 'title');
+        $reason = $this->nullableString($context, 'reason');
+        $body = sprintf('A série %s do grupo %s foi encerrada.', $title, $group->name);
+
+        if (null !== $reason && '' !== $reason) {
+            $body .= sprintf(' Motivo: %s', $reason);
+        }
+
+        return new NotificationContent(
+            title: 'Atividade recorrente encerrada',
+            body: $body,
+            payload: [
+                'seriesId' => $this->string($context, 'seriesId'),
+                'groupId' => $group->id,
+                'automatic' => false,
             ],
         );
     }

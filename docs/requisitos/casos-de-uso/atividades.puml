@@ -24,6 +24,7 @@ actor "Usuário" as Ator_usuario
 actor "Administrador de grupo" as Ator_admin_grupo
 actor "Supervisor" as Ator_supervisor
 actor "Administração SIGAME" as Ator_admin_sigame
+actor "Sistema (agendador)" as Ator_sistema
 
 rectangle "SIGAME" {
   usecase "Criar atividade" as UC_09_1
@@ -33,6 +34,12 @@ rectangle "SIGAME" {
   usecase "Iniciar atividade" as UC_09_5
   usecase "Finalizar atividade" as UC_09_6
   usecase "Invalidar atividade" as UC_09_7
+  usecase "Criar série de atividades" as UC_22_1
+  usecase "Consultar séries de atividades" as UC_22_2
+  usecase "Editar série de atividades" as UC_22_3
+  usecase "Suspender ou reativar série" as UC_22_4
+  usecase "Encerrar série de atividades" as UC_22_5
+  usecase "Gerar ocorrências recorrentes" as UC_22_6
 }
 
 Ator_admin_grupo -- UC_09_1
@@ -52,7 +59,21 @@ Ator_supervisor -- UC_09_6
 Ator_admin_sigame -- UC_09_6
 Ator_admin_grupo -- UC_09_7
 Ator_admin_sigame -- UC_09_7
+Ator_admin_grupo -- UC_22_1
+Ator_admin_sigame -- UC_22_1
+Ator_usuario -- UC_22_2
+Ator_admin_grupo -- UC_22_2
+Ator_supervisor -- UC_22_2
+Ator_admin_sigame -- UC_22_2
+Ator_admin_grupo -- UC_22_3
+Ator_admin_sigame -- UC_22_3
+Ator_admin_grupo -- UC_22_4
+Ator_admin_sigame -- UC_22_4
+Ator_admin_grupo -- UC_22_5
+Ator_admin_sigame -- UC_22_5
+Ator_sistema -- UC_22_6
 
+UC_22_1 ..> UC_22_6 : <<include>>
 
 legend right
   Casos sem marca estão implementados.

@@ -1355,12 +1355,52 @@ O sistema deve calcular um indicador interno mensal de desempenho dos grupos.
 
 #### Critérios de aceitação
 
-- `CA22.1` O sistema consegue calcular um resultado para um mês de referência.
-- `CA22.2` O resultado fica associado ao grupo e ao período.
-- `CA22.3` Usuário público não consulta o ranking global.
-- `CA22.4` Reprocessamento do mesmo período não cria resultados duplicados.
+- `CA21.1` O sistema consegue calcular um resultado para um mês de referência.
+- `CA21.2` O resultado fica associado ao grupo e ao período.
+- `CA21.3` Usuário público não consulta o ranking global.
+- `CA21.4` Reprocessamento do mesmo período não cria resultados duplicados.
 
 > `DEC08` — Definir fórmula do indicador, métricas, pesos, acesso e momento do cálculo.
+
+---
+
+## 11.1 Atividades recorrentes
+
+### RF22 — Criar e manter séries de atividades
+
+O sistema deve permitir que administradores do grupo criem séries de atividades recorrentes, gerando as ocorrências
+automaticamente, sem recriar cada encontro manualmente. Atividades avulsas continuam disponíveis.
+
+#### Regras
+
+- `RN22.1` Apenas administrador do grupo ou administrador SIGAME pode criar, editar, suspender, reativar e encerrar
+  séries.
+- `RN22.2` A série pertence a um grupo que aceita atividades no momento da criação.
+- `RN22.3` A recorrência suporta frequência diária (a cada 1 a 7 dias) e semanal (a cada 1 a 4 semanas, com um ou mais
+  dias da semana).
+- `RN22.4` A série pode terminar em uma data ou após um número máximo de encontros; sem término, é contínua.
+- `RN22.5` As ocorrências são atividades comuns, geradas com antecedência limitada a 14 ocorrências e 8 semanas.
+- `RN22.6` A geração é idempotente: a data local da ocorrência é a chave natural e uma ocorrência cancelada não é
+  recriada.
+- `RN22.7` Grupo em formação não recebe novas ocorrências até voltar a aceitar atividades; as já criadas permanecem.
+- `RN22.8` Grupo arquivado suspende a série; grupo excluído encerra a série.
+- `RN22.9` Editar a série permite aplicar somente à ocorrência, desta em diante ou a todas; a edição individual marca a
+  ocorrência como personalizada.
+- `RN22.10` A geração de ocorrências é silenciosa; a criação, alteração, suspensão, reativação e encerramento da série
+  geram uma notificação para os membros aprovados.
+- `RN22.11` A inscrição continua individual por ocorrência, com as regras de conflito e presença existentes.
+- `RN22.12` O fuso oficial do SIGAME é `America/Sao_Paulo`; a série guarda o fuso usado na expansão local.
+
+#### Critérios de aceitação
+
+- `CA22.1` Criar uma série semanal gera as próximas ocorrências como atividades agendadas.
+- `CA22.2` Executar a geração duas vezes não duplica ocorrências.
+- `CA22.3` Remarcar ou cancelar uma ocorrência não faz o job recriá-la.
+- `CA22.4` Grupo em formação bloqueia novas ocorrências e preserva as existentes.
+- `CA22.5` Editar a série com `effectiveFrom` encerra a anterior e cria a nova a partir da ocorrência escolhida.
+- `CA22.6` Suspender impede novas ocorrências; reativar repõe o horizonte.
+- `CA22.7` Encerrar cancela as ocorrências futuras e preserva o histórico.
+- `CA22.8` Membro aprovado visualiza as séries; não membro recebe acesso negado.
 
 ---
 

@@ -173,6 +173,40 @@ it('notifies approved group members when an activity is created, except the crea
     expect(authTestBody($adminList)['data'])->toBe([]);
 });
 
+it('notifies approved group members when a series is created, except the creator', function () {
+    $scenario = activityTestGroupWithMembers($this, 'notify-series');
+    $adminToken = $scenario['adminToken'];
+
+    notificationTestClear($this, $adminToken);
+
+    foreach ($scenario['members'] as $token) {
+        notificationTestClear($this, $token);
+    }
+
+    $series = activitySeriesTestCreate($this, $adminToken, $scenario['groupId']);
+
+    $memberToken = array_values($scenario['members'])[0];
+    $memberList = $this->api->get(
+        'app_notifications_list',
+        ['category' => 'ACTIVITY', 'status' => 'unread'],
+        server: groupTestServer($memberToken),
+    );
+
+    $items = authTestBody($memberList)['data'];
+
+    expect($items)->toHaveCount(1)
+        ->and($items[0]['type'])->toBe('ACTIVITY_SERIES_CREATED')
+        ->and($items[0]['data']['seriesId'])->toBe($series['id']);
+
+    $adminList = $this->api->get(
+        'app_notifications_list',
+        ['category' => 'ACTIVITY', 'status' => 'unread'],
+        server: groupTestServer($adminToken),
+    );
+
+    expect(authTestBody($adminList)['data'])->toBe([]);
+});
+
 it('notifies the new owner by bell and email after an ownership transfer', function () {
     $context = groupOwnershipContext($this);
 
